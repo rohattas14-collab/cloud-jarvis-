@@ -1,0 +1,137 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JARVIS AI</title>
+<style>
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  background:radial-gradient(circle at center,#102c48,#030912 70%);
+  color:#7ddcff;
+  font-family:Arial,sans-serif;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+}
+main { width:92%; max-width:650px; padding:25px; }
+h1 { letter-spacing:9px; text-shadow:0 0 20px #00bfff; }
+.status { color:#70a9c4; font-size:13px; letter-spacing:3px; }
+.core {
+  width:210px;height:210px;border-radius:50%;
+  margin:35px auto;
+  border:3px solid #36caff;
+  box-shadow:0 0 20px #00bfff, inset 0 0 30px #008cff;
+  display:flex;align-items:center;justify-content:center;
+  animation:pulse 3s infinite;
+}
+.core span { font-size:65px; }
+@keyframes pulse {
+  50% { box-shadow:0 0 45px #00bfff,inset 0 0 45px #008cff; }
+}
+button {
+  background:#06314b;color:#8eeaff;
+  border:1px solid #22caff;padding:13px 20px;
+  border-radius:9px;cursor:pointer;margin:5px;
+}
+button:hover { background:#075477; }
+input {
+  width:70%;padding:13px;background:#071a2a;
+  border:1px solid #1689b5;color:white;border-radius:8px;
+}
+#answer {
+  margin:25px auto;padding:18px;
+  background:#071a2a;border:1px solid #164b69;
+  border-radius:10px;min-height:65px;
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>J.A.R.V.I.S</h1>
+  <p class="status">JUST A RATHER VERY INTELLIGENT SYSTEM</p>
+
+  <div class="core"><span>◉</span></div>
+
+  <p id="status">SYSTEM ONLINE</p>
+
+  <button onclick="listen()">🎙️ MIT JARVIS SPRECHEN</button>
+
+  <div style="margin-top:20px">
+    <input id="question" placeholder="Schreib JARVIS etwas...">
+    <button onclick="send()">Senden</button>
+  </div>
+
+  <div id="answer">Guten Tag. Ich bin JARVIS. Wie kann ich helfen?</div>
+</main>
+
+<script>
+const output = document.getElementById("answer");
+const statusText = document.getElementById("status");
+
+function speak(text) {
+  speechSynthesis.cancel();
+  const voice = new SpeechSynthesisUtterance(text);
+  voice.lang = "de-DE";
+  voice.rate = 0.88;
+  voice.pitch = 0.75;
+  speechSynthesis.speak(voice);
+}
+
+function respond(text) {
+  const q = text.toLowerCase();
+  let answer = "Das ist eine interessante Frage. Mein KI-Gehirn wird später erweitert.";
+
+  if(q.includes("hallo") || q.includes("hi"))
+    answer = "Guten Tag. Schön, dass Sie da sind.";
+  else if(q.includes("name"))
+    answer = "Mein Name ist JARVIS. Ihr persönlicher Assistent.";
+  else if(q.includes("zeit") || q.includes("uhr"))
+    answer = "Die aktuelle Uhrzeit ist " +
+      new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
+  else if(q.includes("datum"))
+    answer = "Heute ist " + new Date().toLocaleDateString("de-DE");
+  else if(q.includes("wie geht"))
+    answer = "Alle Systeme funktionieren einwandfrei.";
+  else if(q.includes("wer bist"))
+    answer = "Ich bin JARVIS, Ihr digitaler Assistent.";
+
+  output.textContent = answer;
+  speak(answer);
+}
+
+function send() {
+  const field = document.getElementById("question");
+  if(!field.value.trim()) return;
+  respond(field.value);
+  field.value = "";
+}
+
+function listen() {
+  const Recognition = window.SpeechRecognition ||
+                     window.webkitSpeechRecognition;
+
+  if(!Recognition) {
+    output.textContent = "Spracherkennung wird in diesem Browser nicht unterstützt.";
+    return;
+  }
+
+  const recognition = new Recognition();
+  recognition.lang = "de-DE";
+  recognition.onstart = () => statusText.textContent = "ICH HÖRE ZU...";
+  recognition.onresult = (event) => {
+    const text = event.results[0][0].transcript;
+    output.textContent = "Du: " + text;
+    respond(text);
+  };
+  recognition.onerror = () => statusText.textContent = "MIKROFON NICHT VERFÜGBAR";
+  recognition.onend = () => statusText.textContent = "SYSTEM ONLINE";
+  recognition.start();
+}
+</script>
+</body>
+</html>
